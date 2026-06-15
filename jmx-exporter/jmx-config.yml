@@ -1,0 +1,30 @@
+---
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+rules:
+  - pattern: "kafka.connect<type=connect-worker-metrics><>(\\w+)"
+    name: kafka_connect_worker_$1
+    type: GAUGE
+
+  - pattern: "kafka.connect<type=connector-task-metrics, connector=(.+), task=(\\d+)><>(\\w+)"
+    name: kafka_connect_task_$3
+    labels:
+      connector: "$1"
+      task: "$2"
+    type: GAUGE
+
+  - pattern: "kafka.connect<type=task-error-metrics, connector=(.+), task=(\\d+)><>(\\w+)"
+    name: kafka_connect_task_error_$3
+    labels:
+      connector: "$1"
+      task: "$2"
+    type: GAUGE
+
+  - pattern: "debezium.postgres<type=connector-metrics, context=(.+), server=(.+)><>(\\w+)"
+    name: debezium_postgres_$3
+    labels:
+      context: "$1"
+      server: "$2"
+    type: GAUGE
+
+  - pattern: ".*"

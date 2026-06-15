@@ -1,0 +1,232 @@
+{
+  "title": "Kafka Connect — Debezium CDC",
+  "uid": "kafka-connect-debezium",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Коннектор активен",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "kafka_connect_task_running{connector=\"postgres-connector\"}",
+          "legendFormat": "running"
+        }
+      ],
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Задач запущено",
+      "type": "stat",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "kafka_connect_connect_worker_metrics_connector_running_task_count",
+          "legendFormat": "{{connector}}"
+        }
+      ],
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Отставание от источника (мс)",
+      "type": "stat",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "debezium_postgres_millisecondsbehindsource",
+          "legendFormat": "lag"
+        }
+      ],
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": -1 },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red", "value": 5000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Подключён к PostgreSQL",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "debezium_postgres_connected",
+          "legendFormat": "connected"
+        }
+      ],
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Ошибки задачи",
+      "type": "stat",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "kafka_connect_task_error_total",
+          "legendFormat": "errors"
+        }
+      ],
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "CDC-события из PostgreSQL (rate)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(debezium_postgres_totalnumberofeventsseen[1m])",
+          "legendFormat": "events/s — {{server}}"
+        },
+        {
+          "expr": "rate(debezium_postgres_totalnumberofcreateeventsseen[1m])",
+          "legendFormat": "creates/s"
+        },
+        {
+          "expr": "rate(debezium_postgres_totalnumberofupdateeventsseen[1m])",
+          "legendFormat": "updates/s"
+        },
+        {
+          "expr": "rate(debezium_postgres_totalnumberofdeleteeventsseen[1m])",
+          "legendFormat": "deletes/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Записи в Kafka (rate)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "kafka_connect_source_task_metrics_source_record_write_rate",
+          "legendFormat": "records/s — {{connector}}"
+        },
+        {
+          "expr": "kafka_connect_source_task_metrics_source_record_poll_rate",
+          "legendFormat": "poll/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Всего событий (накопленно)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "debezium_postgres_totalnumberofeventsseen",
+          "legendFormat": "total events — {{server}}"
+        },
+        {
+          "expr": "debezium_postgres_totalnumberofcreateeventsseen",
+          "legendFormat": "creates"
+        },
+        {
+          "expr": "debezium_postgres_totalnumberofupdateeventsseen",
+          "legendFormat": "updates"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Среднее время батча (мс)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "kafka_connect_source_task_metrics_poll_batch_avg_time_ms",
+          "legendFormat": "avg poll batch ms — {{connector}}"
+        },
+        {
+          "expr": "kafka_connect_source_task_metrics_poll_batch_max_time_ms",
+          "legendFormat": "max poll batch ms"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    }
+  ]
+}
